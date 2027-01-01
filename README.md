@@ -15,6 +15,7 @@
 - **Fast planning.** Click a day to open quick add, name the plan, attach a photo, and pick Plan or Trip. Drag the handle to extend the range. Drag a bar to move a plan, or drag its ends to resize it.
 - **Thin month-wrap bars.** A plan that crosses a month stays one thin strip. It fades out at the end of the row and fades back in on the next, and the name stays on the longer piece.
 - **Trips, events and reminders.** One-day plans show as small markers. Trips add up to a "days away" count per month and for the year.
+- **US holidays.** A small tick marks federal holidays and a few common days (Valentine's Day, Easter, Mother's Day, Father's Day, Halloween, New Year's Eve). Hover shows the name. They are not plans and they are not counted in days away. The calendar button in the header hides them. The choice is saved with your plans and starts on.
 - **Dashboard strip.** Counts for plans, trips and days away, then Next, Up next and Last. A wide window shows three Upcoming plans. A narrow window keeps Next, Up next and Last on one line.
 - **Time and place.** A plan can be all day or have a start and end time, plus an optional place. The place opens in Maps only when you click it. Times and places go along with calendar files and Google Calendar.
 - **Notes, links, checklists and up to four images per plan.** Checklist progress shows on the bar, for example `Canada · 8d · 3/7`.
@@ -24,7 +25,7 @@
 - **Matches your Omarchy theme.** The planner reads the colors from your active theme each time it opens.
 - **Bar menu.** Left-click the bar button for a small menu: **Open planner**, **Pin to desktop** (or **Unpin**), **Full screen**, **Refresh desktop snapshot**, **Bar position** (Left, Center, or Right), and a red **Quit Year Planner** button. Right-click (or middle-click) pins or unpins straight away. A small dot on the button shows while it is pinned. Bar position moves this plugin in the Omarchy shell and, if the module is already there, in Waybar. The config is backed up first.
 - **Quit.** **Quit Year Planner** closes the planner windows and stops the pin helper. It never closes other browser windows, and it leaves a pinned picture and its midnight repaint alone.
-- **Pin to desktop.** A still picture of your year, laid over your wallpaper and painted again at midnight. The pin icon at the right of the header (after full screen, before **+ Add plan**) asks first. The `W` key, the bar menu, and a right-click on the bar button pin or unpin straight away, and so does an optional `Super+Shift+Y` shortcut. Nothing on the picture clicks or moves.
+- **Pin to desktop.** A still picture of your year, laid over your wallpaper and painted again at midnight. The pin icon at the right of the header (after full screen, before **+ Add plan**) asks first. The `W` key, the bar menu, and a right-click on the bar button pin or unpin straight away, and so does an optional `Super+Shift+U` shortcut. Nothing on the picture clicks or moves.
 - **Google Calendar, if you want it.** Optional and read-only. It is off by default. You bring your own Google OAuth client id and run `./serve`. See [year-planner/README.md](year-planner/README.md#google-calendar).
 
 ## Screenshots
@@ -74,7 +75,7 @@ rm -rf ~/.local/state/oma-year
 pkill -f year-planner/bridge
 ```
 
-If you added the `Super+Shift+Y` shortcut, delete that line from `~/.config/hypr/yearplanner.lua`.
+If you added the `Super+Shift+U` shortcut, delete that line from `~/.config/hypr/yearplanner.lua`.
 
 Your plans are saved in Chromium, not in the plugin folder, so removing the plugin doesn't delete them. Export a backup first (**Export backup** in the footer) if you want a copy. To clear them, clear the planner's site data in Chromium.
 
@@ -107,7 +108,7 @@ In the planner, the pin icon asks before it pins or unpins. The `W` key does it 
 Optional Hyprland shortcut, so you can unpin when the planner is closed. This is a step you add yourself; the plugin does not change your Hyprland config. Add it to `~/.config/hypr/yearplanner.lua` (or wherever you keep binds), with the path to this plugin's `year-planner/wallpaper`. When installed as a plugin, that is `~/.config/omarchy/plugins/io.github.karpage.oma-year/year-planner/wallpaper`:
 
 ```lua
-o.bind("SUPER + SHIFT + Y", "Pin or unpin the year planner", "/path/to/year-planner/wallpaper toggle")
+o.bind("SUPER + SHIFT + U", "Pin or unpin the year planner", "/path/to/year-planner/wallpaper toggle")
 ```
 
 Pinning changes your wallpaper with `omarchy-theme-bg-set` and puts it back when you unpin. It keeps the saved wallpaper path and pictures in `~/.local/state/oma-year`, and adds a user timer, `~/.config/systemd/user/oma-year-wallpaper.{service,timer}`, for the midnight repaint.

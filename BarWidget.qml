@@ -141,7 +141,7 @@ BarWidget {
     slotSize: Style.bar.iconSlot
     active: root.opened
     activeColor: Color.accent
-    tooltipText: root.opened ? "" : (root.pinned ? "Year Planner · Pinned" : "Year Planner")
+    tooltipText: root.opened ? "" : (root.pinned ? "Year Planner · Pinned — Super+Shift+U to unpin" : "Year Planner")
     onPressed: function(code) {
       if (code === Qt.LeftButton) root.toggle()
       else if (code === Qt.RightButton || code === Qt.MiddleButton) { root.close(); root.run("pin") }

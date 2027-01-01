@@ -31,6 +31,18 @@ die() {
   exit 1
 }
 
+# Journal every pin/unpin/toggle/refresh so an accidental pin can be traced.
+# Parent is usually Hyprland (the shortcut) or the shell/bar (menu or click).
+log_cmd() {
+  parent=$(ps -o comm= -p "$PPID" 2>/dev/null || true)
+  parent=$(printf '%s' "$parent" | tr '\n' ' ' | sed 's/[[:space:]]*$//')
+  logger -t oma-year-wallpaper "cmd=${1:-} argv=$* pid=$$ ppid=$PPID parent=${parent:-unknown}"
+}
+
+notify_pinned() {
+  notify-send -a "Year Planner" "Year planner pinned — Super+Shift+U restores the previous wallpaper" || true
+}
+
 current_bg() {
   if [ -L "$BG_LINK" ] || [ -e "$BG_LINK" ]; then
     readlink -f "$BG_LINK"
@@ -200,7 +212,18 @@ PY
 
   stamp=$(date +%s%N)
   out=$STATE/render-$stamp.png
-  magick "$wall" -resize "${W}x${H}^" -gravity center -extent "${W}x${H}" \
+  # A video wallpaper would make magick decode every frame into /tmp and
+  # fill the user's quota. Use one still frame instead.
+  case $(file --mime-type -b "$wall" 2>/dev/null) in
+    video/*)
+      src=$work/frame.png
+      ffmpeg -nostdin -loglevel error -y -i "$wall" -frames:v 1 "$src" \
+        || die "could not read a frame from $wall"
+      ;;
+    *) src="${wall}[0]" ;;
+  esac
+  magick -limit disk 1GiB -limit memory 512MiB \
+    "$src" -resize "${W}x${H}^" -gravity center -extent "${W}x${H}" \
     \( "$board" -resize "${BOARD_W}x${BOARD_H}!" -alpha set -channel A -evaluate set 78% +channel \) \
     -gravity northwest -geometry "+${BOARD_X}+${BOARD_Y}" -composite \
     -define png:compression-level=1 "$out"
@@ -222,11 +245,16 @@ cmd_pin() {
   if [ -z "$now" ]; then
     die "no current wallpaper"
   fi
+  fresh=0
   if [ -z "$render" ] || [ "$now" != "$render" ]; then
+    fresh=1
     printf '%s\n' "$now" > "$ORIGINAL"
   fi
   install_timer || echo "wallpaper: midnight timer was not enabled" >&2
   render_board
+  if [ "$fresh" = 1 ]; then
+    notify_pinned
+  fi
 }
 
 cmd_refresh() {
@@ -271,10 +299,10 @@ cmd_toggle() {
 }
 
 case ${1:-} in
-  pin) take_lock; cmd_pin ;;
-  unpin) take_lock; cmd_unpin ;;
-  toggle) take_lock; cmd_toggle ;;
-  refresh) take_lock; cmd_refresh ;;
+  pin) log_cmd "$@"; take_lock; cmd_pin ;;
+  unpin) log_cmd "$@"; take_lock; cmd_unpin ;;
+  toggle) log_cmd "$@"; take_lock; cmd_toggle ;;
+  refresh) log_cmd "$@"; take_lock; cmd_refresh ;;
   status) cmd_status ;;
   *)
     echo "Usage: ./wallpaper pin | unpin | toggle | refresh | status" >&2
