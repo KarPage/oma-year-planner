@@ -47,6 +47,12 @@ document.getElementById("help").addEventListener("close", function () {
   try { localStorage.setItem(WELCOME_KEY, "1"); } catch (err) { /* private mode */ }
 });
 
+document.getElementById("hol-btn").addEventListener("click", function () {
+  showHolidays = !showHolidays;
+  paintHolidayToggle();
+  persistHolidayPref();
+  syncTips();
+});
 document.getElementById("keys-btn").addEventListener("click", function () {
   openHelp("shortcuts");
 });
@@ -121,7 +127,7 @@ function togglePin() {
   }).then(function (data) {
     paintPin(!!data.pinned);
     if (data.pinned) {
-      showToast("Pinned to your desktop. Press Super+Shift+Y or click the calendar icon in the top bar to unpin.");
+      showToast("Pinned to your desktop. Press Super+Shift+U or click the calendar icon in the top bar to unpin.");
     } else {
       showToast("Desktop wallpaper restored.");
     }
